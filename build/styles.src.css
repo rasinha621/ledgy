@@ -359,3 +359,28 @@ input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner
 #helpDlg dt { font-weight: 600; color: var(--text); }
 #helpDlg dd { margin: 0; }
 #helpDlg ul, #helpDlg ol { margin: 0; padding-left: 1.25rem; font-size: .875rem; color: var(--text-2); display: grid; gap: .25rem; }
+
+/* iPhone / installed web app (PWA) */
+/* Keep content clear of the notch, rounded corners and home indicator (the viewport uses viewport-fit=cover). */
+.top { padding-top: max(.5rem, env(safe-area-inset-top)); padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+.tabs { padding-left: max(.5rem, env(safe-area-inset-left)); padding-right: max(.5rem, env(safe-area-inset-right)); }
+main { padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+.banner { margin-left: max(1.25rem, env(safe-area-inset-left)); margin-right: max(1.25rem, env(safe-area-inset-right)); }
+@media (max-width: 640px) {
+  .top { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(.5rem, env(safe-area-inset-right)); }
+  main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); }
+}
+.login-page { padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+html { -webkit-tap-highlight-color: transparent; }
+/* Touch screens have no hover, so show the row buttons that otherwise appear on hover (phones in landscape are wider than 640px). */
+@media (hover: none) { .icon-btn { opacity: 1; } }
+/* Phones in landscape have little height: let the header scroll away instead of pinning it and the tabs. */
+@media (max-height: 500px) and (min-width: 641px) {
+  .top { position: static; }
+  .tabs { top: 0; }
+  .side { top: 4rem; }
+}
+/* iOS Safari zooms the page when a field with text under 16px gets focus. Use 16px fields on iOS only (the KPI inputs are already larger). */
+@supports (-webkit-touch-callout: none) {
+  input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], .v), select, textarea, .row .tf span { font-size: max(16px, 1em); }
+}
