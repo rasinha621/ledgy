@@ -1,5 +1,5 @@
 // Draws the app icon (a three-segment gauge with a dollar sign) in the current theme's data colors,
-// and applies it to the favicon and every .logo image.
+// and applies it to the favicon and every .logo image. Also sets theme-color to the header color.
 const ARC = ['M8.22 23.78A11 11 0 0 1 7.45 9.08', 'M8.22 8.22A11 11 0 0 1 22.92 7.45', 'M23.78 8.22A11 11 0 0 1 24.55 22.92'];
 const DOLLAR = 'M19 12.8c-.5-.9-1.6-1.4-3-1.4-1.7 0-2.9.8-2.9 2.1 0 3 6 1.5 6 4.6 0 1.3-1.3 2.2-3.1 2.2-1.5 0-2.6-.6-3.1-1.6M16 9.8v12.4';
 
@@ -20,5 +20,18 @@ export function syncIcon() {
   const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   document.querySelector('link[rel="icon"]').href = url;
   document.querySelectorAll('img.logo').forEach((img) => { img.src = url; });
+  // Match the browser bar / iOS status bar to the header, which follows the seed color and the chosen theme.
+  const bar = toHex(resolve('--surface'));
+  if (bar) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = bar; });
+}
+
+// Computed colors can come back as oklch(), which not every theme-color reader understands. Paint one pixel to get sRGB.
+function toHex(color) {
+  try {
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  } catch { return null; }
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncIcon);
